@@ -15,7 +15,7 @@
 extern "C" [[noreturn]] void app_main() {
     constexpr const char* TAG = "Main";
 
-    delay(500);  // To enable serial debugger to connect
+    delay(1000);  // To enable serial debugger to connect
 
     LOGI("=== Pulseoxymeter v%s ===", Constants::VERSION);
     LOGI("Made by %s", Constants::AUTHORS);
@@ -39,8 +39,13 @@ extern "C" [[noreturn]] void app_main() {
     Device::Display display;
     Device::LedAndBuzzer led_and_buzzer;
 
+    // pulseoxymeter.initialize();
+    display.initialize();
+    led_and_buzzer.initialize();
+
     display.set_cursor_position(0, 0);
     display.write_text("Hello, World!");
+    display.write_buffer_to_display();
 
     while (true) {
         led_and_buzzer.pulse();

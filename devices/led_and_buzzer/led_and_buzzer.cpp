@@ -49,7 +49,7 @@ namespace Device {
         gpio.set_level(OUTPUT_PIN, HAL::GPIO::level_t::HIGH);
         esp_timer_stop(timer_handle);
         ERROR_CHECK(esp_timer_start_once(timer_handle, PULSE_TIME_US));
-        LOGD("Pulse started");
+        LOGV("Pulse started");
     }
 
     void LedAndBuzzer::timer_callback(void* arg) {
