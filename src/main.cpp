@@ -5,10 +5,11 @@
  * @copyright AGPLv3 License
  */
 
+#include <esp_random.h>
 #include "include/constants.h"
 #include "lib/logger/logger.h"
 #include "helpers/delay.h"
-// #include "devices/pulseoxymeter/pulseoxymeter.h"
+#include "devices/pulseoxymeter/pulseoxymeter.h"
 #include "devices/display/display.h"
 #include "devices/led_and_buzzer/led_and_buzzer.h"
 
@@ -35,11 +36,11 @@ extern "C" [[noreturn]] void app_main() {
     );
     i2c.scan_for_devices();
 
-    // Device::Pulseoxymeter pulseoxymeter;
+    Device::Pulseoxymeter pulseoxymeter;
     Device::Display display;
     Device::LedAndBuzzer led_and_buzzer;
 
-    // pulseoxymeter.initialize();
+    pulseoxymeter.initialize();
     display.initialize();
     led_and_buzzer.initialize();
 
@@ -47,8 +48,16 @@ extern "C" [[noreturn]] void app_main() {
     display.write_text("Hello, World!");
     display.write_buffer_to_display();
 
+    // Device::Display::Graph<uint8_t, 20> test_graph(32, 0, 32);
+
     while (true) {
-        led_and_buzzer.pulse();
-        delay(1000);
+        if (pulseoxymeter.wait_and_process()) {
+            led_and_buzzer.pulse();
+        }
+
+        // test_graph.push(esp_random() % 32);
+        // test_graph.render_to_display_buffer(display);
+        //
+        // display.write_buffer_to_display();
     }
 }

@@ -4,7 +4,6 @@
 .pio/
 docs/
 LICENSE
-*.md
+README.md
 sdkconfig.*
-.gitignore
-Doxyfile
+.git*

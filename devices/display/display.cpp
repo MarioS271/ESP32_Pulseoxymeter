@@ -82,13 +82,7 @@ namespace Device {
     }
 
     void Display::clear() {
-        if (panel_handle == nullptr) {
-            LOGW("Unable to write to display, invalid panel handle (panel not initialized?)");
-            return;
-        }
-
         memset(display_buffer, 0, WIDTH * HEIGHT / 8);
-        WARN_CHECK(esp_lcd_panel_draw_bitmap(panel_handle, 0, 0, WIDTH, HEIGHT, display_buffer));
 
         cursor_column = 0;
         cursor_row = 0;
@@ -97,13 +91,8 @@ namespace Device {
     }
 
     void Display::write_text(const char* text) {
-        if (panel_handle == nullptr) {
-            LOGW("Unable to write to display, invalid panel handle (panel not initialized?)");
-            return;
-        }
-
         if (text[0] == '\0') {
-            LOGW("Unable to write to display, got empty text string");
+            LOGW("Unable to write to display buffer, got empty text string");
             return;
         }
 
@@ -142,11 +131,6 @@ namespace Device {
     }
 
     void Display::set_cursor_position(uint8_t column, uint8_t row) {
-        if (panel_handle == nullptr) {
-            LOGW("Unable to write to display, invalid panel handle (panel not initialized?)");
-            return;
-        }
-
         if (column >= MAX_COLUMNS) {
             column = MAX_COLUMNS - 1;
         }
@@ -158,6 +142,41 @@ namespace Device {
         cursor_row = row;
 
         LOGV("Cursor grid position set to column=%hhu row=%hhu", column, row);
+    }
+
+    void Display::set_pixel(const uint8_t x_pos, const uint8_t y_pos, const bool state) {
+        if (x_pos < 0 || x_pos >= WIDTH ||
+            y_pos < 0 || y_pos >= HEIGHT)
+        {
+            LOGW("Unable to write to display buffer, invalid position (x=%hhu, y=%hhu", x_pos, y_pos);
+            return;
+        }
+
+        if (x_pos >= WIDTH || y_pos >= HEIGHT)
+            return;
+
+        const uint32_t byte_index = (y_pos / 8) * WIDTH + x_pos;
+        const uint8_t bit_mask = 1u << (y_pos % 8);
+
+        if (state) {
+            display_buffer[byte_index] |= bit_mask;
+        } else {
+            display_buffer[byte_index] &= ~bit_mask;
+        }
+    }
+
+    void Display::draw_line(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2) {
+        int dx =  abs(x2 - x1), sx = x1 < x2 ? 1 : -1;
+        int dy = -abs(y2 - y1), sy = y1 < y2 ? 1 : -1;
+        int err = dx + dy;
+
+        while (true) {
+            set_pixel(x1, y1, true);
+            if (x1 == x2 && y1 == y2) break;
+            int e2 = 2 * err;
+            if (e2 >= dy) { err += dy; x1 += sx; }
+            if (e2 <= dx) { err += dx; y1 += sy; }
+        }
     }
 
     void Display::write_buffer_to_display() {
