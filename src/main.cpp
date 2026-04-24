@@ -51,7 +51,7 @@ extern "C" [[noreturn]] void app_main() {
     // Device::Display::Graph<uint8_t, 20> test_graph(32, 0, 32);
 
     while (true) {
-        if (pulseoxymeter.wait_and_process()) {
+        if (pulseoxymeter.wait_for_sample() && pulseoxymeter.beat_received()) {
             led_and_buzzer.pulse();
         }
 
