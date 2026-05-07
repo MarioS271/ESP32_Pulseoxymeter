@@ -1,5 +1,5 @@
 /**
- * @file pulseoxymeter_registers.inc.h
+ * @file max30102_registers.inc.h
  *
  * @authors MarioS271
  * @copyright AGPLv3 License

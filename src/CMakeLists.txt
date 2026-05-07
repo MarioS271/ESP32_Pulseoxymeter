@@ -2,6 +2,7 @@ file(GLOB_RECURSE SOURCES
         "../src/*.cpp"
         "../lib/**/*.cpp"
         "../devices/**/*.cpp"
+        "../devices/**/*.c"
         "../tasks/*.cpp"
 )
 
